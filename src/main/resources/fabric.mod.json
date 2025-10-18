@@ -1,0 +1,35 @@
+{
+	"schemaVersion": 1,
+	"id": "pet-passive-regen",
+	"version": "${version}",
+	"name": "Pet Passive Regen",
+	"description": "This is an example description! Tell everyone what your mod is about!",
+	"authors": [
+		"Me!"
+	],
+	"contact": {
+		"homepage": "https://fabricmc.net/",
+		"sources": "https://github.com/FabricMC/fabric-example-mod"
+	},
+	"license": "CC0-1.0",
+	"icon": "assets/pet-passive-regen/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"lol.revolt.petpassiveregen.PetPassiveRegen"
+		]
+	},
+	"mixins": [
+		"pet-passive-regen.mixins.json"
+	],
+
+	"depends": {
+		"fabricloader": "*",
+		"minecraft": "~1.21.10",
+		"java": ">=17",
+		"fabric-api": "*"
+	},
+	"suggests": {
+		"another-mod": "*"
+	}
+}

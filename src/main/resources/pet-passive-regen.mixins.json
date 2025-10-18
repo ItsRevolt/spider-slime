@@ -1,0 +1,13 @@
+{
+	"required": true,
+	"package": "lol.revolt.petpassiveregen.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"mixins": [
+		"PetPassiveRegenMixin",
+		"FoxEntityInvoker",
+		"OcelotEntityAccessor"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}
