@@ -1,6 +1,6 @@
 {
 	"schemaVersion": 1,
-	"id": "pet-passive-regen",
+	"id": "spider-mod",
 	"version": "${version}",
 	"name": "Pet Passive Regen",
 	"description": "This is an example description! Tell everyone what your mod is about!",
@@ -12,16 +12,16 @@
 		"sources": "https://github.com/FabricMC/fabric-example-mod"
 	},
 	"license": "CC0-1.0",
-	"icon": "assets/pet-passive-regen/icon.png",
+	"icon": "assets/spider-mod/icon.png",
 	"environment": "*",
 	"entrypoints": {
 		"main": [
-			"lol.revolt.petpassiveregen.PetPassiveRegen"
+			"lol.revolt.spidermod.spidermod"
+		],
+		"client": [
+			"lol.revolt.spidermod.spidermodClient"
 		]
 	},
-	"mixins": [
-		"pet-passive-regen.mixins.json"
-	],
 
 	"depends": {
 		"fabricloader": "*",
