@@ -14,14 +14,14 @@ import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class SpiderSlimeRenderer extends MobEntityRenderer<SpiderEntity, SpiderSlimeRenderState, SlimeEntityModel> {
-    private static final Identifier SLIME_TEXTURE = Identifier.of("spider-mod", "textures/entity/spider_slime.png");
+	private static final Identifier SLIME_TEXTURE = Identifier.of("spider-mod", "textures/entity/slime/slime.png");
 	private static final float DEFAULT_SHADOW_RADIUS = 0.5F;
 	private static final float BASE_SLIME_WIDTH = 0.6F;
 
-        public SpiderSlimeRenderer(EntityRendererFactory.Context context) {
-            super(context, new SlimeEntityModel(context.getPart(EntityModelLayers.SLIME)), DEFAULT_SHADOW_RADIUS);
-            this.addFeature(new PinkSlimeOverlayFeatureRenderer(this, context.getEntityModels()));
-        }
+	public SpiderSlimeRenderer(EntityRendererFactory.Context context) {
+		super(context, new SlimeEntityModel(context.getPart(EntityModelLayers.SLIME)), DEFAULT_SHADOW_RADIUS);
+		this.addFeature(new PinkSlimeOverlayFeatureRenderer(this, context.getEntityModels()));
+	}
 
 	@Override
 	public SpiderSlimeRenderState createRenderState() {
@@ -35,6 +35,8 @@ public class SpiderSlimeRenderer extends MobEntityRenderer<SpiderEntity, SpiderS
 		state.stretch = MathHelper.clamp(animationSpeed * 0.2F, -0.25F, 0.25F);
 		state.size = 1;
 		state.scale = computeScale(spider);
+		state.hasOutline = net.minecraft.client.MinecraftClient.getInstance().hasOutline(spider);
+		// state.outlineColor = ... (if needed, otherwise default)
 	}
 
 	@Override
