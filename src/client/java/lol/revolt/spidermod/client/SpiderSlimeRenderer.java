@@ -13,7 +13,8 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class SpiderSlimeRenderer extends MobEntityRenderer<SpiderEntity, SpiderSlimeRenderState, SlimeEntityModel> {
+public class SpiderSlimeRenderer<T extends SpiderEntity>
+		extends MobEntityRenderer<T, SpiderSlimeRenderState, SlimeEntityModel> {
 	private static final Identifier SLIME_TEXTURE = Identifier.of("spider-mod", "textures/entity/slime/slime.png");
 	private static final float DEFAULT_SHADOW_RADIUS = 0.5F;
 	private static final float BASE_SLIME_WIDTH = 0.6F;
@@ -29,7 +30,7 @@ public class SpiderSlimeRenderer extends MobEntityRenderer<SpiderEntity, SpiderS
 	}
 
 	@Override
-	public void updateRenderState(SpiderEntity spider, SpiderSlimeRenderState state, float tickDelta) {
+	public void updateRenderState(T spider, SpiderSlimeRenderState state, float tickDelta) {
 		super.updateRenderState(spider, state, tickDelta);
 		float animationSpeed = spider.limbAnimator.getSpeed();
 		state.stretch = MathHelper.clamp(animationSpeed * 0.2F, -0.25F, 0.25F);
@@ -60,7 +61,7 @@ public class SpiderSlimeRenderer extends MobEntityRenderer<SpiderEntity, SpiderS
 		return SLIME_TEXTURE;
 	}
 
-	private float computeScale(SpiderEntity spider) {
+	private float computeScale(T spider) {
 		float width = spider.getWidth();
 		float scale = width / BASE_SLIME_WIDTH;
 		return MathHelper.clamp(scale, 1.2F, 2.5F);

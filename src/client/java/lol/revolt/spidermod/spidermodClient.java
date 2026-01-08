@@ -12,5 +12,6 @@ public class spidermodClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         EntityRendererRegistry.register(EntityType.SPIDER, SpiderSlimeRenderer::new);
+        EntityRendererRegistry.register(EntityType.CAVE_SPIDER, SpiderSlimeRenderer::new);
     }
 }
