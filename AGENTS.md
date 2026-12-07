@@ -37,7 +37,7 @@ Platform code only calls these. After any change, confirm each platform still bu
 Gson reads/writes it, and existing user files keep working (missing keys get defaults).
 
 ## Make another mob a slime
-Add its id (`modid:name`) to `extraSpiders` in the config. Subclasses of the vanilla spider are found automatically (`autoDetectSpiders`): 1.12.2 swaps renderers by class at startup; newer versions check live entities and swap the renderer in the game's renderer map at runtime via `common/.../RendererMap.java` (found by generic type, so it works with any mappings). If a future Minecraft changes that map, detection quietly turns off and `extraSpiders` still works.
+Add its id (`modid:name`) to `extraSpiders` in the config. Subclasses of the vanilla spider are found automatically (`autoDetectSpiders`): 1.12.2 swaps renderers by class at startup; newer versions check each entity as it enters the client world (before it can be drawn, so no original-model frame), swap the renderer in the game's renderer map via `common/.../RendererMap.java` (found by generic type, so it works with any mappings). If a future Minecraft changes that map, detection quietly turns off and `extraSpiders` still works.
 
 ## Build / test
 - `cd common && ./gradlew test`

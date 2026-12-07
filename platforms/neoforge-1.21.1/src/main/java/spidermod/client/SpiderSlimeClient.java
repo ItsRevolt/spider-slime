@@ -1,6 +1,8 @@
 package spidermod.client;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.entity.EntityRenderers;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -28,6 +30,8 @@ import spidermod.common.SquishTracker;
 
 import net.minecraft.world.entity.monster.Spider;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.entity.EntityRenderers;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import java.util.HashSet;
 import java.util.Random;
 import java.util.Set;
@@ -42,28 +46,28 @@ public class SpiderSlimeClient {
     private static final Set<EntityType<?>> REPLACED = new HashSet<>();
     private static final Random RNG = new Random();
 
-    /** Types already checked for "extends the vanilla spider class" (decided once per type). */
+    /** Entity types already looked at (decided once per type). */
     private static final Set<EntityType<?>> EXAMINED = new HashSet<>();
-    /** Auto-detected types: need our renderer swapped in at runtime (re-done after every resource reload). */
-    private static final Set<EntityType<?>> ADOPTED = new HashSet<>();
-    private static RendererMap rendererMap;
 
-    /** Auto-detect: adopt any entity extending the vanilla spider class, whichever mod added it. */
-    private static boolean adopt(Entity entity) {
+    /**
+     * Runs as an entity enters the client world, i.e. before it can ever be drawn, so there is no frame
+     * with the original model. Handles auto-detected spider subclasses, and extraSpiders whose mod
+     * registered after this one.
+     */
+    @SuppressWarnings("unchecked")
+    private static void onEntityLoad(Entity entity) {
         EntityType<?> type = entity.getType();
-        if (!config.autoDetectSpiders || !EXAMINED.add(type) || !(entity instanceof Spider)) return false;
+        if (!(entity instanceof Mob) || SpiderSlimeRenderer.lastContext == null || !EXAMINED.add(type)) return;
+        boolean wanted = REPLACED.contains(type)
+                || config.extraSpiders.contains(String.valueOf(BuiltInRegistries.ENTITY_TYPE.getKey(type)))
+                || (config.autoDetectSpiders && entity instanceof Spider);
+        if (!wanted) return;
+        // 1) swap the live renderer now
+        RendererMap map = RendererMap.find(Minecraft.getInstance().getEntityRenderDispatcher(), EntityType.class);
+        if (map == null || !map.put(type, new SpiderSlimeRenderer(SpiderSlimeRenderer.lastContext))) return;
+        // 2) register it too, so resource reloads rebuild ours with no gap
+        EntityRenderers.register((EntityType<? extends Mob>) type, SpiderSlimeRenderer::new);
         REPLACED.add(type);
-        ADOPTED.add(type);
-        LOG.info("Auto-detected spider type: " + type);
-        return true;
-    }
-
-    private static void ensureRenderer(EntityType<?> type) {
-        if (SpiderSlimeRenderer.lastContext == null) return;
-        if (rendererMap == null) rendererMap = RendererMap.find(Minecraft.getInstance().getEntityRenderDispatcher(), EntityType.class);
-        if (rendererMap == null) { ADOPTED.clear(); return; } // unsupported layout: give up quietly
-        if (!rendererMap.isRenderedBy(type, SpiderSlimeRenderer.class))
-            rendererMap.put(type, new SpiderSlimeRenderer(SpiderSlimeRenderer.lastContext));
     }
 
 
@@ -93,6 +97,11 @@ public class SpiderSlimeClient {
     @EventBusSubscriber(modid = ModInfo.MOD_ID, bus = EventBusSubscriber.Bus.GAME, value = Dist.CLIENT)
     public static final class ForgeBus {
         @SubscribeEvent
+        public static void onEntityJoin(EntityJoinLevelEvent event) {
+            if (event.getLevel().isClientSide) onEntityLoad(event.getEntity());
+        }
+
+        @SubscribeEvent
         public static void onClientTick(ClientTickEvent.Post event) {
             ClientLevel level = Minecraft.getInstance().level;
             if (level == null || Minecraft.getInstance().isPaused()) return;
@@ -103,8 +112,7 @@ public class SpiderSlimeClient {
     private static void tickLevel(ClientLevel level) {
         SQUISH.beginTick();
         for (Entity entity : level.entitiesForRendering()) {
-            if (entity.isRemoved() || (!REPLACED.contains(entity.getType()) && !adopt(entity))) continue;
-            if (ADOPTED.contains(entity.getType())) ensureRenderer(entity.getType());
+            if (entity.isRemoved() || !REPLACED.contains(entity.getType())) continue;
             float size = SlimeScale.sizeFor(entity.getBbWidth());
             int event = SQUISH.get(entity.getId()).tick(entity.onGround());
 

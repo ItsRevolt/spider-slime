@@ -24,9 +24,7 @@ class RendererMapTest {
         d.players = new java.util.HashMap<>();
         RendererMap m = RendererMap.find(d, Type.class);
         assertNotNull(m);
-        assertFalse(m.isRenderedBy(t, Ours.class));
         assertTrue(m.put(t, new Ours()));
-        assertTrue(m.isRenderedBy(t, Ours.class));
         assertTrue(d.renderers.get(t) instanceof Ours);
     }
 

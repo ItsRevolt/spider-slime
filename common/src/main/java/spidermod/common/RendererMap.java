@@ -63,16 +63,6 @@ public final class RendererMap {
         return (Map<Object, Object>) field.get(dispatcher);
     }
 
-    /** True if the renderer currently registered for this type satisfies the predicate-class. */
-    public boolean isRenderedBy(Object type, Class<?> rendererClass) {
-        try {
-            Object r = current().get(type);
-            return r != null && rendererClass.isInstance(r);
-        } catch (IllegalAccessException e) {
-            return true; // can't tell: don't retry forever
-        }
-    }
-
     /** Replaces the renderer for {@code type}. The game's map may be immutable, so copy if needed. */
     public boolean put(Object type, Object renderer) {
         try {

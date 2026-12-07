@@ -14,6 +14,7 @@ import net.minecraft.init.SoundEvents;
 import net.minecraft.world.World;
 import net.minecraftforge.fml.client.registry.RenderingRegistry;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.world.WorldEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 import net.minecraftforge.fml.common.registry.EntityEntry;
@@ -51,15 +52,21 @@ public class SpiderSlimeClient {
         MinecraftForge.EVENT_BUS.register(new SpiderSlimeClient());
     }
 
+    /**
+     * Modded spiders: inject when the first client world is created. Every mod's renderers are registered
+     * by then, and no entity has been drawn yet.
+     */
+    @SubscribeEvent
+    public void onWorldLoad(WorldEvent.Load event) {
+        if (injected || !event.getWorld().isRemote) return;
+        injected = true;
+        injectModdedRenderers(Minecraft.getMinecraft().getRenderManager());
+    }
+
     @SubscribeEvent
     public void onClientTick(TickEvent.ClientTickEvent event) {
         Minecraft mc = Minecraft.getMinecraft();
         if (event.phase != TickEvent.Phase.END || mc.world == null) return;
-        // Modded spiders: inject late so every other mod's renderers are already registered.
-        if (!injected) {
-            injected = true;
-            injectModdedRenderers(mc.getRenderManager());
-        }
         if (mc.isGamePaused()) return;
         tickWorld(mc.world);
     }
