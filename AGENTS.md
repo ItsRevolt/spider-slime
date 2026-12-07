@@ -20,7 +20,7 @@ Download the jar for your Minecraft + loader from the GitHub **Releases** page; 
 5. Register it in `.github/workflows/build.yml`, `.github/workflows/release.yml`, `scripts/build-all.sh` and the README table.
 
 ## Add a new loader (e.g. NeoForge)
-Copy the closest platform of the same Minecraft era (NeoForge 1.21.x is closest to `fabric-1.21.x` for rendering code and `forge-1.20.1` for build/event style). Replace the build plugin, the metadata template (`fabric.mod.json` / `mods.toml` / `mcmod.info`; use `${mod_id}`-style placeholders, filled via `configureMetadata(...)`), and the entrypoint. Keep calling the same `common/` classes. No mixins are used or needed: renderers are registered through the loader's renderer-registry API and particles are spawned from a client tick. Only add a mixin if no public API exists, and then declare it in the loader's mixin JSON.
+Copy the closest platform of the same Minecraft era (`neoforge-1.21.1` is the worked example: it is `forge-1.20.1` with the NeoForge package names and event classes). Replace the build plugin, the metadata template (`fabric.mod.json` / `mods.toml` / `mcmod.info`; use `${mod_id}`-style placeholders, filled via `configureMetadata(...)`), and the entrypoint. Keep calling the same `common/` classes. No mixins are used or needed: renderers are registered through the loader's renderer-registry API and particles are spawned from a client tick. Only add a mixin if no public API exists, and then declare it in the loader's mixin JSON.
 
 ## Parity rule (important)
 Every platform must behave identically. Never put logic only in one platform:
@@ -42,7 +42,7 @@ Add its id (`modid:name`) to `extraSpiders` in the config. On 1.12.2 subclasses 
 ## Build / test
 - `cd common && ./gradlew test`
 - `cd platforms/<x> && JAVA_HOME=<jdk> ./gradlew build` (jar in `build/libs/`; `./gradlew runClient` to play-test)
-- JDKs: 8 for forge-1.12.2, 21 for forge-1.20.1 and fabric-1.21.x, 25 for fabric-26.1.2. Never commit JDK paths; use `JAVA_HOME` or `~/.gradle/gradle.properties`.
+- JDKs: 8 for forge-1.12.2, 21 for forge-1.20.1, neoforge-1.21.1 and fabric-1.21.x, 25 for fabric-26.1.2. Never commit JDK paths; use `JAVA_HOME` or `~/.gradle/gradle.properties`.
 
 ## Releasing
 Bump `mod_version` in the root `gradle.properties`, commit, then `git tag v1.0.1 && git push --tags`. The `release` workflow builds every target and attaches the jars with notes (`.github/release-notes.md`).

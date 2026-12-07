@@ -35,7 +35,7 @@ public final class SpiderSlimeConfig {
     public int heartIntervalTicks = 40;
 
     /** Hearts per burst. */
-    public int heartsPerBurst = 2;
+    public int heartsPerBurst = 1;
 
     /** Spawn vanilla slime particles + squish sound when a spider lands. */
     public boolean landingEffects = true;

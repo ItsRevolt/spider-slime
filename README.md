@@ -13,6 +13,7 @@ Client-side only: spiders behave exactly as before, and servers need nothing ins
 |---|---|---|
 | 1.12.2 | Forge | nothing |
 | 1.20.1 | Forge | nothing |
+| 1.21.1 | NeoForge | nothing |
 | 1.21.1, 1.21.8, 1.21.10, 1.21.11, 26.1.2 | Fabric | [Fabric API](https://modrinth.com/mod/fabric-api) (same MC version) |
 
 Don't see your version? See [AGENTS.md](AGENTS.md) to add it.
@@ -24,7 +25,7 @@ Don't see your version? See [AGENTS.md](AGENTS.md) to add it.
 | Option | Default | What it does |
 |---|---|---|
 | `showHeartParticles` | `true` | Hearts around the slime |
-| `heartIntervalTicks` / `heartsPerBurst` | `40` / `2` | How often / how many |
+| `heartIntervalTicks` / `heartsPerBurst` | `40` / `1` | How often / how many |
 | `landingEffects` | `true` | Slime puffs and squish sound on landing |
 | `extraSpiders` | modded spider ids | More mobs to turn into slimes, e.g. `"mymod:cave_crawler"` |
 | `autoDetectSpiders` | `true` | 1.12.2 only: also converts every modded spider automatically |
@@ -38,7 +39,7 @@ cd platforms/fabric-1.21.11
 ./gradlew build      # jar in build/libs/
 ```
 
-Needs the JDK for that target (8 for 1.12.2, 21 for 1.20.1 and Fabric 1.21.x, 25 for 26.1.2).
+Needs the JDK for that target (8 for 1.12.2, 21 for 1.20.1, NeoForge and Fabric 1.21.x, 25 for 26.1.2).
 All targets: `scripts/build-all.sh`. Rebranding: edit the root `gradle.properties`.
 
 Licensed CC BY-NC-SA 4.0, see [LICENSE](LICENSE).

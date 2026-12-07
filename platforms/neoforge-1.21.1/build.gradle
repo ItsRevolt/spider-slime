@@ -1,0 +1,36 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.149'
+}
+
+apply from: "${rootDir}/../../gradle/common.gradle"
+
+version = "${modProps.mod_version}+${project.minecraft_version}"
+group = modProps.maven_group
+base { archivesName = "${modProps.mod_id}-neoforge" }
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(Integer.parseInt(project.java_version))
+java { withSourcesJar() }
+
+neoForge {
+    version = project.neoforge_version
+    runs {
+        client { client() }
+    }
+    mods {
+        "${modProps.mod_id}" { sourceSet(sourceSets.main) }
+    }
+}
+
+metadataProps.putAll([
+    minecraft_version_range: project.minecraft_version_range,
+    neoforge_version_range : project.neoforge_version_range,
+    loader_version_range   : project.loader_version_range,
+])
+configureMetadata('META-INF/neoforge.mods.toml')
+
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+jar {
+    from("${repoRoot}/LICENSE") { rename { "${it}_${modProps.mod_id}" } }
+}

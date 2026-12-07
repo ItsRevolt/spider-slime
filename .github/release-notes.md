@@ -4,6 +4,7 @@ Spider Slime turns spiders into pink vanilla-style slimes (client-side; servers 
 |---|---|---|---|
 | `spidermod-forge-*+1.12.2.jar` | 1.12.2 | Forge | nothing |
 | `spidermod-forge-*+1.20.1.jar` | 1.20.1 | Forge | nothing |
+| `spidermod-neoforge-*+1.21.1.jar` | 1.21.1 | NeoForge | nothing |
 | `spidermod-fabric-*+1.21.1.jar` | 1.21.1 | Fabric | Fabric API |
 | `spidermod-fabric-*+1.21.8.jar` | 1.21.8 | Fabric | Fabric API |
 | `spidermod-fabric-*+1.21.10.jar` | 1.21.10 | Fabric | Fabric API |

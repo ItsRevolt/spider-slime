@@ -12,6 +12,7 @@ jobs:
           - { dir: forge-1.12.2,  jdk: 8 }
           - { dir: forge-1.20.1,  jdk: 21 }
           - { dir: fabric-1.21.1, jdk: 21 }
+          - { dir: neoforge-1.21.1, jdk: 21 }
           - { dir: fabric-1.21.8, jdk: 21 }
           - { dir: fabric-1.21.10, jdk: 21 }
           - { dir: fabric-1.21.11, jdk: 21 }
