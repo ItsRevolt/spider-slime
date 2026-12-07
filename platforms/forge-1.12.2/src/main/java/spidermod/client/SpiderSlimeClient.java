@@ -1,5 +1,7 @@
 package spidermod.client;
 
+import net.minecraft.item.Item;
+import net.minecraft.init.Blocks;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.client.renderer.entity.Render;
@@ -103,7 +105,10 @@ public class SpiderSlimeClient {
             if (event == SquishState.LANDED && config.landingEffects) {
                 for (int i = 0; i < SlimeEffects.landingParticleCount(size); i++) {
                     double[] o = SlimeEffects.landingParticleOffset(size, RNG);
-                    world.spawnParticle(EnumParticleTypes.SLIME, e.posX + o[0], e.getEntityBoundingBox().minY, e.posZ + o[1], 0, 0, 0);
+                    double[] v = SlimeEffects.landingParticleVelocity(RNG);
+                    // pink: fragments of magenta concrete powder (meta 2)
+                    world.spawnParticle(EnumParticleTypes.ITEM_CRACK, e.posX + o[0], e.getEntityBoundingBox().minY, e.posZ + o[1], v[0], v[1], v[2],
+                            Item.getIdFromItem(Item.getItemFromBlock(Blocks.CONCRETE_POWDER)), 2);
                 }
                 world.playSound(e.posX, e.posY, e.posZ, SoundEvents.ENTITY_SLIME_SQUISH, SoundCategory.HOSTILE,
                         SlimeEffects.squishVolume(size), SlimeEffects.squishPitch(RNG), false);

@@ -1,5 +1,8 @@
 package spidermod.client;
 
+import net.minecraft.item.Items;
+import net.minecraft.item.ItemStack;
+import net.minecraft.particle.ItemStackParticleEffect;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -87,6 +90,11 @@ public class SpiderSlimeClient implements ClientModInitializer {
 		EntityRendererRegistry.register((EntityType<? extends MobEntity>) type, SpiderSlimeRenderer::new);
 	}
 
+	/** Same fragment particle a real slime uses, taken from a pink item (vanilla has no pink slime ball). */
+	private static ItemStackParticleEffect pinkParticle() {
+		return new ItemStackParticleEffect(ParticleTypes.ITEM, new ItemStack(Items.MAGENTA_CONCRETE_POWDER));
+	}
+
 	private static void tickWorld(ClientWorld world) {
 		SQUISH.beginTick();
 		for (Entity entity : world.getEntities()) {
@@ -97,7 +105,8 @@ public class SpiderSlimeClient implements ClientModInitializer {
 			if (event == SquishState.LANDED && config.landingEffects) {
 				for (int i = 0; i < SlimeEffects.landingParticleCount(size); i++) {
 					double[] o = SlimeEffects.landingParticleOffset(size, RNG);
-					world.addParticleClient(ParticleTypes.ITEM_SLIME, entity.getX() + o[0], entity.getY(), entity.getZ() + o[1], 0, 0, 0);
+					double[] v = SlimeEffects.landingParticleVelocity(RNG);
+					world.addParticleClient(pinkParticle(), entity.getX() + o[0], entity.getY(), entity.getZ() + o[1], v[0], v[1], v[2]);
 				}
 				world.playSoundClient(entity.getX(), entity.getY(), entity.getZ(), SoundEvents.ENTITY_SLIME_SQUISH,
 						SoundCategory.HOSTILE, SlimeEffects.squishVolume(size), SlimeEffects.squishPitch(RNG), false);

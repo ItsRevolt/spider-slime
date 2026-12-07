@@ -1,5 +1,8 @@
 package spidermod.client;
 
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
@@ -109,6 +112,11 @@ public class SpiderSlimeClient {
         }
     }
 
+    /** Same fragment particle a real slime uses, taken from a pink item (vanilla has no pink slime ball). */
+    private static ItemParticleOption pinkParticle() {
+        return new ItemParticleOption(ParticleTypes.ITEM, new ItemStack(Items.MAGENTA_CONCRETE_POWDER));
+    }
+
     private static void tickLevel(ClientLevel level) {
         SQUISH.beginTick();
         for (Entity entity : level.entitiesForRendering()) {
@@ -119,7 +127,8 @@ public class SpiderSlimeClient {
             if (event == SquishState.LANDED && config.landingEffects) {
                 for (int i = 0; i < SlimeEffects.landingParticleCount(size); i++) {
                     double[] o = SlimeEffects.landingParticleOffset(size, RNG);
-                    level.addParticle(ParticleTypes.ITEM_SLIME, entity.getX() + o[0], entity.getY(), entity.getZ() + o[1], 0, 0, 0);
+                    double[] v = SlimeEffects.landingParticleVelocity(RNG);
+                    level.addParticle(pinkParticle(), entity.getX() + o[0], entity.getY(), entity.getZ() + o[1], v[0], v[1], v[2]);
                 }
                 level.playLocalSound(entity.getX(), entity.getY(), entity.getZ(), SoundEvents.SLIME_SQUISH,
                         SoundSource.HOSTILE, SlimeEffects.squishVolume(size), SlimeEffects.squishPitch(RNG), false);
