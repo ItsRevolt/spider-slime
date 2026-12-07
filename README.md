@@ -28,9 +28,9 @@ Don't see your version? See [AGENTS.md](AGENTS.md) to add it.
 | `heartIntervalTicks` / `heartsPerBurst` | `40` / `1` | How often / how many |
 | `landingEffects` | `true` | Slime puffs and squish sound on landing |
 | `extraSpiders` | modded spider ids | More mobs to turn into slimes, e.g. `"mymod:cave_crawler"` |
-| `autoDetectSpiders` | `true` | 1.12.2 only: also converts every modded spider automatically |
+| `autoDetectSpiders` | `true` | Also converts any modded mob that extends the vanilla spider class |
 
-Restart the game after editing.
+Restart the game after editing. Modded spiders that don't extend the vanilla spider class must be listed in `extraSpiders`.
 
 ## Build it yourself
 

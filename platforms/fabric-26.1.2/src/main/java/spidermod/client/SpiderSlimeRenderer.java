@@ -21,8 +21,14 @@ public class SpiderSlimeRenderer<T extends Mob> extends MobRenderer<T, SlimeRend
 		public float squishFactor;
 	}
 
+	/** Last context the game gave us; used to build renderers for auto-detected spiders. */
+
+	static EntityRendererProvider.Context lastContext;
+
+
 	public SpiderSlimeRenderer(EntityRendererProvider.Context context) {
 		super(context, new SlimeModel(context.bakeLayer(ModelLayers.SLIME)), 0.25F);
+		lastContext = context;
 		this.addLayer(new PinkSlimeOverlayFeatureRenderer(this, context.getModelSet()));
 	}
 

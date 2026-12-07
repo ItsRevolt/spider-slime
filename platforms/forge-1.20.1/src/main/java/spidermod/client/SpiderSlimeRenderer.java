@@ -15,8 +15,14 @@ import spidermod.common.SquishState;
 public class SpiderSlimeRenderer extends MobRenderer<Mob, SlimeModel<Mob>> {
     static final ResourceLocation TEXTURE = new ResourceLocation(ModInfo.MOD_ID, "textures/entity/slime/slime.png");
 
+    /** Last context the game gave us; used to build renderers for auto-detected spiders. */
+
+    static EntityRendererProvider.Context lastContext;
+
+
     public SpiderSlimeRenderer(EntityRendererProvider.Context context) {
         super(context, new SlimeModel<>(context.bakeLayer(ModelLayers.SLIME)), 0.25F);
+        lastContext = context;
         this.addLayer(new PinkSlimeOverlayFeatureRenderer(this, context.getModelSet()));
     }
 

@@ -15,12 +15,15 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.Identifier;
 import spidermod.common.HeartParticles;
 import spidermod.common.ModInfo;
+import spidermod.common.RendererMap;
 import spidermod.common.SlimeEffects;
 import spidermod.common.SlimeScale;
 import spidermod.common.SpiderSlimeConfig;
 import spidermod.common.SquishState;
 import spidermod.common.SquishTracker;
 
+import net.minecraft.entity.mob.SpiderEntity;
+import net.minecraft.client.MinecraftClient;
 import java.util.HashSet;
 import java.util.Random;
 import java.util.Set;
@@ -32,6 +35,31 @@ public class SpiderSlimeClient implements ClientModInitializer {
 	public static SpiderSlimeConfig config;
 	private static final Set<EntityType<?>> REPLACED = new HashSet<>();
 	private static final Random RNG = new Random();
+
+	/** Types already checked for "extends the vanilla spider class" (decided once per type). */
+	private static final Set<EntityType<?>> EXAMINED = new HashSet<>();
+	/** Auto-detected types: need our renderer swapped in at runtime (re-done after every resource reload). */
+	private static final Set<EntityType<?>> ADOPTED = new HashSet<>();
+	private static RendererMap rendererMap;
+
+	/** Auto-detect: adopt any entity extending the vanilla spider class, whichever mod added it. */
+	private static boolean adopt(Entity entity) {
+		EntityType<?> type = entity.getType();
+		if (!config.autoDetectSpiders || !EXAMINED.add(type) || !(entity instanceof SpiderEntity)) return false;
+		REPLACED.add(type);
+		ADOPTED.add(type);
+		LOG.info("Auto-detected spider type: " + type);
+		return true;
+	}
+
+	private static void ensureRenderer(EntityType<?> type) {
+		if (SpiderSlimeRenderer.lastContext == null) return;
+		if (rendererMap == null) rendererMap = RendererMap.find(MinecraftClient.getInstance().getEntityRenderDispatcher(), EntityType.class);
+		if (rendererMap == null) { ADOPTED.clear(); return; } // unsupported layout: give up quietly
+		if (!rendererMap.isRenderedBy(type, SpiderSlimeRenderer.class))
+			rendererMap.put(type, new SpiderSlimeRenderer<>(SpiderSlimeRenderer.lastContext));
+	}
+
 
 	@Override
 	@SuppressWarnings("unchecked")
@@ -60,7 +88,8 @@ public class SpiderSlimeClient implements ClientModInitializer {
 	private static void tickWorld(ClientWorld world) {
 		SQUISH.beginTick();
 		for (Entity entity : world.getEntities()) {
-			if (!REPLACED.contains(entity.getType()) || entity.isRemoved()) continue;
+			if (entity.isRemoved() || (!REPLACED.contains(entity.getType()) && !adopt(entity))) continue;
+			if (ADOPTED.contains(entity.getType())) ensureRenderer(entity.getType());
 			float size = SlimeScale.sizeFor(entity.getWidth());
 			int event = SQUISH.get(entity.getId()).tick(entity.isOnGround());
 

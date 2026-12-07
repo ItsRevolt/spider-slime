@@ -15,8 +15,14 @@ public class SpiderSlimeRenderer<T extends MobEntity>
 		extends MobEntityRenderer<T, SpiderSlimeRenderState, SlimeEntityModel> {
 	static final Identifier TEXTURE = Identifier.of(ModInfo.MOD_ID, "textures/entity/slime/slime.png");
 
+	/** Last context the game gave us; used to build renderers for auto-detected spiders. */
+
+	static EntityRendererFactory.Context lastContext;
+
+
 	public SpiderSlimeRenderer(EntityRendererFactory.Context context) {
 		super(context, new SlimeEntityModel(context.getPart(EntityModelLayers.SLIME)), 0.25F);
+		lastContext = context;
 		this.addFeature(new PinkSlimeOverlayFeatureRenderer(this, context.getEntityModels()));
 	}
 
