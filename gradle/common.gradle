@@ -1,0 +1,78 @@
+// Shared by every build in this repo (common/ and each platforms/<x>/).
+// Apply AFTER the java plugin / loader plugin:   apply from: "${rootDir}/../../gradle/common.gradle"
+//
+// Provides:
+//   * modProps / metadataProps  - values from the root gradle.properties
+//   * generated spidermod.common.ModInfo (MOD_ID, MOD_NAME, MOD_VERSION)
+//   * the shared `common/` sources and assets wired into this build
+//   * configureMetadata('fabric.mod.json', ...) to substitute ${mod_id} etc. into metadata files
+
+def repoRoot = projectDir
+while (!new File(repoRoot, 'common/assets').exists()) {
+    repoRoot = repoRoot.parentFile
+    if (repoRoot == null) throw new GradleException('Cannot locate repo root from ' + projectDir)
+}
+ext.repoRoot = repoRoot
+
+def modProps = new Properties()
+new File(repoRoot, 'gradle.properties').withInputStream { modProps.load(it) }
+ext.modProps = modProps
+ext.metadataProps = new LinkedHashMap(modProps)
+
+def modId = modProps.getProperty('mod_id')
+
+// --- generated ModInfo ------------------------------------------------------
+def modInfoDir = new File(buildDir, 'generated/modinfo')
+task generateModInfo {
+    inputs.property('mod_id', modId)
+    inputs.property('mod_name', modProps.getProperty('mod_name'))
+    inputs.property('mod_version', modProps.getProperty('mod_version'))
+    outputs.dir modInfoDir
+    doLast {
+        def f = new File(modInfoDir, 'spidermod/common/ModInfo.java')
+        f.parentFile.mkdirs()
+        f.text = """package spidermod.common;
+
+/** GENERATED from the root gradle.properties - do not edit. */
+public final class ModInfo {
+    public static final String MOD_ID = "${modId}";
+    public static final String MOD_NAME = "${modProps.getProperty('mod_name')}";
+    public static final String MOD_VERSION = "${modProps.getProperty('mod_version')}";
+    private ModInfo() {}
+}
+"""
+    }
+}
+
+// --- shared assets -> assets/<mod_id>/... ------------------------------------
+def assetsDir = new File(buildDir, 'generated/shared-assets')
+task stageSharedAssets(type: Sync) {
+    into assetsDir
+    from(new File(repoRoot, 'common/assets/minecraft')) { into 'assets/minecraft' }
+    from(new File(repoRoot, 'common/assets')) {
+        exclude 'minecraft/**', 'README.txt'
+        into "assets/${modId}"
+    }
+}
+
+sourceSets {
+    main {
+        java {
+            srcDir files(modInfoDir) { builtBy generateModInfo }
+            if (projectDir != new File(repoRoot, 'common')) srcDir new File(repoRoot, 'common/src/main/java')
+        }
+    }
+}
+compileJava.dependsOn generateModInfo
+processResources {
+    dependsOn stageSharedAssets
+    from assetsDir
+}
+
+def sharedMetadataProps = ext.metadataProps
+ext.configureMetadata = { String... files ->
+    processResources {
+        inputs.properties(sharedMetadataProps)
+        filesMatching(files.toList()) { expand(sharedMetadataProps) }
+    }
+}

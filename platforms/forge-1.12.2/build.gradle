@@ -1,0 +1,31 @@
+buildscript {
+    repositories {
+        maven { url = 'https://maven.minecraftforge.net/' }
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'net.minecraftforge.gradle:ForgeGradle:2.3-SNAPSHOT'
+    }
+}
+
+apply plugin: 'net.minecraftforge.gradle.forge'
+apply from: "${rootDir}/../../gradle/common.gradle"
+
+version = "${modProps.mod_version}+${project.minecraft_version}"
+group = modProps.maven_group
+archivesBaseName = "${modProps.mod_id}-forge"
+
+minecraft {
+    version = "${project.minecraft_version}-${project.forge_version}"
+    runDir = 'run'
+    mappings = project.mcp_mappings
+}
+
+metadataProps.putAll([mcversion: project.minecraft_version])
+configureMetadata('mcmod.info')
+
+sourceCompatibility = targetCompatibility = '1.8'
+
+jar {
+    from("${repoRoot}/LICENSE") { rename { "${it}_${modProps.mod_id}" } }
+}

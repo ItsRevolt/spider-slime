@@ -1,0 +1,17 @@
+plugins { id 'java-library' }
+
+repositories { mavenCentral() }
+
+dependencies {
+    compileOnly 'com.google.code.gson:gson:2.8.9'
+    testImplementation 'com.google.code.gson:gson:2.8.9'
+    testImplementation platform('org.junit:junit-bom:5.10.2')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+// Same generated ModInfo + shared assets that platforms get, so this module builds standalone.
+apply from: "${rootDir}/../gradle/common.gradle"
+
+tasks.withType(JavaCompile).configureEach { options.release = 8 }
+test { useJUnitPlatform() }

@@ -1,0 +1,41 @@
+name: release
+on:
+  push:
+    tags: ['v*']
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - { dir: forge-1.12.2,  jdk: 8 }
+          - { dir: forge-1.20.1,  jdk: 21 }
+          - { dir: fabric-1.21.1, jdk: 21 }
+          - { dir: fabric-1.21.8, jdk: 21 }
+          - { dir: fabric-1.21.10, jdk: 21 }
+          - { dir: fabric-1.21.11, jdk: 21 }
+          - { dir: fabric-26.1.2, jdk: 25 }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "${{ matrix.jdk }}" }
+      - run: cd platforms/${{ matrix.dir }} && chmod +x gradlew && ./gradlew build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.dir }}
+          path: platforms/${{ matrix.dir }}/build/libs/*[0-9].jar
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: dist, merge-multiple: true }
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.jar
+          body_path: .github/release-notes.md
+          generate_release_notes: true

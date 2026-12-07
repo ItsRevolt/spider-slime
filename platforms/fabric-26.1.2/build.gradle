@@ -1,0 +1,29 @@
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+apply from: "${rootDir}/../../gradle/common.gradle"
+
+version = "${modProps.mod_version}+${project.minecraft_version}"
+group = modProps.maven_group
+base { archivesName = "${modProps.mod_id}-fabric" }
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+}
+
+metadataProps.putAll([minecraft_range: project.minecraft_range, java_version: project.java_version])
+configureMetadata('fabric.mod.json')
+
+tasks.withType(JavaCompile).configureEach { it.options.release = Integer.parseInt(project.java_version) }
+java {
+	withSourcesJar()
+	sourceCompatibility = JavaVersion.toVersion(project.java_version)
+	targetCompatibility = JavaVersion.toVersion(project.java_version)
+}
+
+jar {
+	from("${repoRoot}/LICENSE") { rename { "${it}_${modProps.mod_id}" } }
+}

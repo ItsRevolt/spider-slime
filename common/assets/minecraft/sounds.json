@@ -1,0 +1,6 @@
+{
+  "entity.spider.ambient": { "replace": true, "sounds": [] },
+  "entity.spider.step":    { "replace": true, "sounds": [] },
+  "entity.spider.hurt":    { "replace": true, "sounds": [ { "name": "entity.slime.hurt",  "type": "event" } ] },
+  "entity.spider.death":   { "replace": true, "sounds": [ { "name": "entity.slime.death", "type": "event" } ] }
+}

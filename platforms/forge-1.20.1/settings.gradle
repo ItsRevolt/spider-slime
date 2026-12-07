@@ -1,0 +1,5 @@
+plugins {
+    // Lets Gradle download the Java 17 toolchain automatically if you don't have one.
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+}
+rootProject.name = 'spidermod-forge-1.20.1'
